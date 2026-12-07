@@ -1,0 +1,79 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: my-docker-app-db-1
+    ports:
+      - "5433:5432" 
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - backend-net
+    restart: unless-stopped
+   
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./podcast-platform
+    container_name: my-docker-app-backend-1
+    environment:
+      - PORT=${PORT}
+      - DB_HOST=db
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=${DB_NAME}
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy 
+    networks:
+      - backend-net
+      - frontend-net
+    restart: unless-stopped
+
+
+  frontend:
+
+    build: ./podcast-app
+
+    container_name: my-docker-app-frontend-1
+
+    ports:
+
+      - "80:80"
+
+    depends_on:
+
+      - backend
+
+    networks:
+
+      - frontend-net
+
+    restart: unless-stopped
+
+
+
+volumes:
+
+  pgdata:
+
+
+
+networks:
+
+  frontend-net:
+
+    driver: bridge
+
+  backend-net:
+
+    driver: bridge

@@ -1,0 +1,69 @@
+<%- include('partials/header') %>
+
+<main class="container" style="max-width: 600px; margin: 35px auto; padding: 0 15px;">
+  <div style="background: #ffffff; border: 1px solid #eef0f2; border-radius: 16px; padding: 30px; box-shadow: 0 4px 18px rgba(0,0,0,0.04);">
+    
+    <h1 style="font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+    Редактировать эпизод
+    </h1>
+
+    <% if (error) { %>
+      <div style="background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; font-weight: 500;">
+        <%= error %>
+      </div>
+    <% } %>
+
+    <form action="/edit/<%= episode.id %>" method="POST">
+      
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; color: #334155;">Название эпизода</label>
+        <input type="text" name="title" value="<%= episode.title %>" maxlength="50" required style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;">
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; color: #334155;">Название подкаста</label>
+        <input type="text" name="podcastName" value="<%= episode.podcastName %>" maxlength="50" required style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;">
+      </div>
+
+<div style="margin-bottom: 16px;">
+  <label style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; color: #334155;">Длительность</label>
+  <input type="number" 
+         name="durationMinutes" 
+         value="<%= episode.durationMinutes %>" 
+         min="1" 
+         max="9999" 
+         oninput="if(this.value.length > 4) this.value = this.value.slice(0, 4);" 
+         onkeydown="if(['-', 'e', 'E', '.', ','].includes(event.key)) event.preventDefault();" 
+         required 
+         style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;">
+</div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; color: #334155;">Ссылка на аудио</label>
+        <input type="text" name="audioUrl" value="<%= episode.audioUrl %>" maxlength="70" required style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;">
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; color: #334155;">Описание</label>
+        <textarea name="description" rows="4" maxlength="100" style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; font-family: inherit;"><%= episode.description %></textarea>
+      </div>
+
+      <div style="margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
+        <input type="checkbox" name="isExplicit" id="isExplicit" <%= episode.isExplicit ? 'checked' : '' %> style="width: 18px; height: 18px; accent-color: #2563eb;">
+        <label for="isExplicit" style="font-size: 14px; font-weight: 500; color: #334155; cursor: pointer;">18+</label>
+      </div>
+
+      <div style="display: flex; gap: 12px; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 20px;">
+        <button type="submit" style="background: #8013bf; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; transition: background 0.2s;">
+          Сохранить изменения
+        </button>
+        <a href="/item/<%= episode.id %>" style="background: #f1f5f9; color: #334155; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block; transition: background 0.2s;">
+          Отмена
+        </a>
+      </div>
+
+    </form>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

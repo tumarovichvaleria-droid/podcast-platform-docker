@@ -1,0 +1,34 @@
+### 1. Получить все эпизоды
+GET http://localhost:3000/episodes
+
+### 2. Получить эпизод по ID
+GET http://localhost:3000/episodes/2
+
+### 3. Создать новый эпизод (загрузка)
+POST http://localhost:3000/episodes
+Content-Type: application/json
+
+{
+  "title": "Новый эпизод про AI",
+  "podcastName": "IT Шум",
+  "durationMinutes": 35,
+  "audioUrl": "https://example.com/audio/ep3.mp3"
+}
+
+### 4. Обновить эпизод
+PUT http://localhost:3000/episodes/2
+Content-Type: application/json
+
+{
+  "title": "Пока не поздно",
+  "podcastName": "IT Шум",
+  "durationMinutes": 50,
+  "audioUrl": "https://example.com/audio/ep1_v2.mp3"
+}
+
+### 
+DELETE http://localhost:3000/episodes/3
+
+### 
+DELETE http://localhost:3000/episodes/8
+

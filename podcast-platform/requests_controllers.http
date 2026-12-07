@@ -1,0 +1,505 @@
+@baseUrl = http://localhost:5000
+@adminToken = {{loginAdmin.response.body.token}}
+@userToken = {{loginUser.response.body.token}}
+
+### 1. Вход администратора (Получение adminToken)
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin2@podcast.com",
+  "password": "AdminPass1234"
+}
+
+### 2. Вход обычного пользователя (Получение userToken)
+# @name loginUser
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "listener@podcast.com",
+  "password": "UserPass123"
+}
+
+
+### 1. Получить список всех пользователей (Админ)
+GET {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+
+### 2. Получить список пользователей (Обычный пользователь — ожидаем 403 Forbidden)
+GET {{baseUrl}}/users
+Authorization: Bearer {{userToken}}
+
+### 3. Полное обновление пользователя (PUT - Админ)
+PUT {{baseUrl}}/users/14
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "email": "updated_user@podcast.com",
+  "role": "user"
+}
+
+### 3. Ошибка 400: Короткий пароль (< 6 символов)
+POST {{baseUrl}}/users
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "email": "short_pass@podcast.com",
+  "password": "123",
+  "role": "user"
+}
+
+### 4. Ошибка 400: Недопустимая роль
+POST {{baseUrl}}/users
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "email": "admin_@podcast.com",
+  "password": "password123",
+  "role": "admin"
+}
+
+### 5. Ошибка 403: Обычный пользователь пытается получить чужой профиль по ID
+GET {{baseUrl}}/users/10
+Authorization: Bearer {{userToken}}
+
+### 6. Ошибка 400: Некорректный ID пользователя (не число / отрицательное)
+GET {{baseUrl}}/users/abc
+Authorization: Bearer {{adminToken}}
+### 3.1 Полное обновление пользователя (PUT - Админ)
+PUT {{baseUrl}}/users/14
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "email": "updated_user@podcast.com",
+  "role": "user"
+}
+### 4. Частичное обновление пользователя (PATCH - Админ)
+PATCH {{baseUrl}}/users/16
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "role": "admin"
+}
+
+### 5. Удаление пользователя (DELETE - Админ)
+DELETE {{baseUrl}}/users/15
+Authorization: Bearer {{adminToken}}
+
+### 1. Получить список всех подкастов (Публичный доступ)
+GET {{baseUrl}}/podcasts
+
+### 2. Получить подкаст по несуществующему ID (Ожидаем 404 Not Found)
+GET {{baseUrl}}/podcasts/9999
+
+### 3. Полное обновление подкаста (PUT - Админ)
+PUT {{baseUrl}}/podcasts/11
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "DevTalk Pro (Обновлено)",
+  "description": "Обновленное описание подкаста о веб-разработке",
+  "author": "Команда DevTalk",
+  "coverUrl": "https://example.com/images/new-cover.jpg"
+}
+
+### 3.1 Полное обновление подкаста (PUT - Админ)
+PUT {{baseUrl}}/podcasts/11
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+ 
+  "description": "Обновленное описание подкаста",
+  "author": "Команда DevTalk",
+  "coverUrl": "https://example.com/images/new-cover.jpg"
+}
+
+### 3.2 Полное обновление подкаста (PUT - Админ)
+PUT {{baseUrl}}/podcasts/11
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "DevTalk Pro (Обновлено)",
+  "description": "Обновленное описание подкаста о веб-разработке",
+  "author": "Команда DevTalk",
+  "coverUrl": 1
+}
+
+### 3. Ошибка 400: Пустые строки в title и author
+POST {{baseUrl}}/podcasts
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "   ",
+  "author": "   "
+}
+
+### 4. Ошибка 400: Превышение лимита 50 символов в title
+POST {{baseUrl}}/podcasts
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "Название подкаста которое длиннее разрешенных пятидесяти символов",
+  "author": "Автор"
+}
+
+### 5. Ошибка 400: Превышение лимита 150 символов в description
+POST {{baseUrl}}/podcasts
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "Подкаст с длинным описанием",
+  "description": "Это описание специально сделано очень длинным чтобы проверить ограничение в сто пятьдесят символов при создании или обновлении подкаста через REST API в нашем приложении."
+}
+
+### 6. Ошибка 400: Неверный тип coverUrl (число вместо строки)
+POST {{baseUrl}}/podcasts
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "Подкаст с числовой обложкой",
+  "coverUrl": 12345
+}
+
+### 4. Частичное обновление подкаста (PATCH - Админ)
+PATCH {{baseUrl}}/podcasts/11
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "DevTalk Ultimate"
+}
+
+### 5. Удаление подкаста (DELETE - Админ)
+DELETE {{baseUrl}}/podcasts/11
+Authorization: Bearer {{adminToken}}
+
+### 1. Получить список всех эпизодов (Публичный доступ)
+GET {{baseUrl}}/episodes
+
+### 2. Получить эпизод по ID
+GET {{baseUrl}}/episodes/1
+
+### 3. Полное обновление эпизода (PUT - Админ)
+PUT {{baseUrl}}/episodes/29
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "Обновленный выпуск",
+  "podcastName": "DevTalk",
+  "durationMinutes": 45,
+  "audioUrl": "https://example.com/audio/updated.mp3",
+  "description": "Новое описание эпизода",
+  "isExplicit": false
+}
+
+### 3.1 Полное обновление эпизода (PUT - Админ)
+PUT {{baseUrl}}/episodes/1
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+ 
+  "podcastName": "DevTalk Pro",
+  "durationMinutes": 45,
+  "audioUrl": "https://example.com/audio/updated.mp3",
+  "description": "Новое описание эпизода",
+  "isExplicit": false
+}
+
+### 3.2 Полное обновление эпизода (PUT - Админ)
+PUT {{baseUrl}}/episodes/1
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "Обновленный выпуск",
+  "podcastName": "DevTalk Pro",
+  "durationMinutes": "сорок пять минут",
+  "audioUrl": "https://example.com/audio/updated.mp3",
+  "description": "Новое описание эпизода",
+  "isExplicit": false
+}
+
+### 3. Ошибка 400: Пустые строки и строки только из пробелов
+POST {{baseUrl}}/episodes
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "   ",
+  "podcastName": "",
+  "durationMinutes": 20,
+  "audioUrl": "   "
+}
+### 4. Ошибка 400: Превышение лимита 50 символов в title
+POST {{baseUrl}}/episodes
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "Очень длинное название эпизода которое точно превышает пятьдесят символов",
+  "podcastName": "Техно-утро",
+  "durationMinutes": 25,
+  "audioUrl": "https://example.com/long-title.mp3"
+}
+
+### 6. Ошибка 400: Отрицательная или нулевая длительность и отрицательные прослушивания
+POST {{baseUrl}}/episodes
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "Выпуск с ошибкой чисел",
+  "podcastName": "Техно-утро",
+  "durationMinutes": -10,
+  "audioUrl": "https://example.com/num.mp3",
+  "playsCount": -3
+}
+
+### 4. Частичное обновление эпизода (PATCH - Админ)
+PATCH {{baseUrl}}/episodes/1
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "playsCount": 150
+}
+
+### 8. Ошибка 400: PATCH с пустым title
+PATCH {{baseUrl}}/episodes/1
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "   "
+}
+
+### 4.Создание
+POST {{baseUrl}}/episodes
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "Тестовый подкаст сокета",
+  "podcastName": "Техно-утро",
+  "durationMinutes": 15,
+  "audioUrl": "https://example.com/audio.mp3",
+  "description": "Проверяем работу вебсокетов в реальном времени",
+  "isExplicit": false
+}
+
+### 4.Создание
+POST {{baseUrl}}/episodes
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "Новости IT на этой неделе",
+  "podcastName": "IT News",
+  "durationMinutes": 55,
+  "audioUrl": "https://example.com1/audio1.mp3",
+  "description": "Свежие новости",
+  "isExplicit": false
+}
+
+### 4.Создание
+POST {{baseUrl}}/episodes
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "Разработка на Go",
+  "podcastName": "Tech Podcast v2",
+  "durationMinutes": 55,
+  "audioUrl": "https://example.com1/audio1.mp3",
+  "description": "Введение в разработку",
+  "isExplicit": false
+}
+
+### 5. Удаление эпизода (DELETE - Админ)
+DELETE {{baseUrl}}/episodes/19
+Authorization: Bearer {{adminToken}}
+
+### 1. Получить список всех подписок текущего пользователя
+GET {{baseUrl}}/subscriptions
+Authorization: Bearer {{userToken}}
+
+### 2. Полное обновление подписки (PUT)
+PUT {{baseUrl}}/subscriptions/1
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "podcastId": 2
+}
+
+### 2. Ошибка 400: Отрицательный podcastId
+POST {{baseUrl}}/subscriptions
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "podcastId": -5
+}
+
+### 3. Частичное обновление подписки (PATCH)
+PATCH {{baseUrl}}/subscriptions/5
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "podcastId": 3
+}
+
+### 3. Ошибка 400: Нулевой или дробный podcastId
+POST {{baseUrl}}/subscriptions
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "podcastId": 0
+}
+
+### 4. Ошибка 400: Строка вместо podcastId
+POST {{baseUrl}}/subscriptions
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "podcastId": "первый"
+}
+
+### 4. Удаление подписки (Отписка)
+DELETE {{baseUrl}}/subscriptions/1
+Authorization: Bearer {{userToken}}
+
+
+### 3. Ошибка 400: Создание подписки без podcastId или с неверным типом
+POST {{baseUrl}}/subscriptions
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "podcastId": "первый"
+}
+
+### 4. Ошибка 404: Подписка на несуществующий подкаст
+POST {{baseUrl}}/subscriptions
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "podcastId": 9999
+}
+
+### 5. Ошибка 409: Повторная подписка на тот же подкаст
+POST {{baseUrl}}/subscriptions
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "podcastId": 4
+}
+
+
+### 1. Получить список всех пользователей (Админ — Успех 200)
+GET {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+
+### 2. Ошибка 403: Получение списка пользователей обычным юзером
+GET {{baseUrl}}/users
+Authorization: Bearer {{userToken}}
+
+### 3. Успешное создание нового пользователя (Админ — 201 Created)
+POST {{baseUrl}}/users
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "email": "new_listener@podcast.com",
+  "password": "password123",
+  "role": "user"
+}
+
+### 4. Ошибка 400: Создание пользователя с невалидным email, коротким паролем или неверной ролью
+POST {{baseUrl}}/users
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "email": "invalid-email-format",
+  "password": "123",
+  "role": "superadmin"
+}
+
+### 5. Ошибка 409: Создание пользователя с уже существующим email
+POST {{baseUrl}}/users
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "email": "listener@podcast.com",
+  "password": "password123",
+  "role": "user"
+}
+
+### 6. Ошибка 403: Попытка создания пользователя от имени обычного юзера
+POST {{baseUrl}}/users
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "email": "hacker@podcast.com",
+  "password": "password123",
+  "role": "admin"
+}
+
+### 7. Получить пользователя по ID (Админ — 200)
+GET {{baseUrl}}/users/3
+Authorization: Bearer {{adminToken}}
+
+### 8. Ошибка 404: Получение несуществующего пользователя
+GET {{baseUrl}}/users/9999
+Authorization: Bearer {{adminToken}}
+
+### 10. Ошибка 404: Обновление несуществующего пользователя
+PUT {{baseUrl}}/users/9999
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "email": "test@podcast.com",
+  "password": "password123",
+  "role": "user"
+}
+
+
+### 12. Ошибка 400: Частичное обновление с неверной ролью
+PATCH {{baseUrl}}/users/3
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "role": "invalid-role"
+}
+
+
+
+### 14. Ошибка 404: Удаление несуществующего пользователя
+DELETE {{baseUrl}}/users/9999
+Authorization: Bearer {{adminToken}}
