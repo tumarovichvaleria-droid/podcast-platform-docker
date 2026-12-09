@@ -81,7 +81,7 @@ function AppContent() {
     }
   });
 
-// В AppContent:
+
 const handleNotify = useCallback((message, type = "info", action = null) => {
   setToast({
     id: Date.now(),
